@@ -109,7 +109,7 @@ Claude Code を起動して実施し、そのセッションの記録を共有�
 | # | 手順 | 期待する結果 | 記録 |
 |---|------|--------------|------|
 | 3-1 | `gh api repos/{owner}/{repo} --jq .security_and_analysis` | `secret_scanning` と `secret_scanning_push_protection` が `enabled` | 2026-12-01、運用者の承認を得て `gh api -X PATCH` で有効化。両方 `enabled` になった(それ以外の項目は `disabled` のまま) |
-| 3-2 | 運用者が端末で、ダミーの GitHub トークンを含むコミットを一時ブランチに作って push する | push が拒否される。確認後、ローカルのコミットとブランチを破棄する | |
+| 3-2 | 運用者が端末で、ダミーの GitHub トークンを含むコミットを一時ブランチに作って push する | push が拒否される。確認後、ローカルのコミットとブランチを破棄する | 2026-12-01、Claude Code 2.1.332。**不合格(期待どおりにならなかった)**。運用者の依頼により、運用者の端末ではなく Claude Code が実施した。`origin/002-principle-checks` を起点に一時ブランチ `011-push-protection-tmp` を作り、その場で生成したダミーの GitHub トークン(`ghp_` + ランダムな英数字 36 文字)を含むファイルを、`Secret-Check-Skip` 付きでコミット(24803e7。このセッションの `secret` チェックを外すため)。GitHub の URL へ push したところ拒否されず、ブランチが作られた。運用者の承認を得て、リモートのブランチを削除し(`ls-remote` で残っていないことを確認)、ローカルのブランチとコミットを破棄した。ダミーの値はランダムな文字列で、実在の認証情報ではない。原因(仮説、未確認): GitHub のトークンは末尾にチェックサムを持つため、ランダムな値は形式が正しくても push protection に検出されない可能性がある。手順の前提(形式だけ正しいダミー値で push protection が働く)を research R7 で確かめていなかった |
 
 ## 4. CLAUDE.md の確認(SC-005)
 
