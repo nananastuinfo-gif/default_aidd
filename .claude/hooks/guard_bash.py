@@ -255,6 +255,7 @@ def evaluate(data: dict) -> dict | None:
     irreversible = []
     secrets: list[tuple[str, int, str]] = []
     errors: list[str] = []
+    on_default: list[str] = []
     for tokens, cmd_cwd in _common.iter_commands(command, cwd):
         kind = irreversible_kind(tokens)
         if kind:
@@ -263,6 +264,9 @@ def evaluate(data: dict) -> dict | None:
         if parsed and parsed[0] == "commit":
             _sub, args, dash_c = parsed
             repo_cwd = _common.git_cwd(cmd_cwd, dash_c)
+            branch = _common.current_branch(repo_cwd)
+            if branch and branch == _common.default_branch(repo_cwd):
+                on_default.append(branch)
             all_flag, messages, paths = parse_commit(args, repo_cwd)
             if any(SKIP_RE.search(m) for m in messages):
                 continue
@@ -278,7 +282,21 @@ def evaluate(data: dict) -> dict | None:
     if irreversible:
         kind, cmd = irreversible[0]
         return _common.ask(irreversible_reason(kind, cmd))
+    if on_default:
+        message = main_commit_message(on_default[0])
+        return _common.warn(message, context=message + "\nこの警告を運用者に伝えてください。")
     return None
+
+
+def main_commit_message(branch: str) -> str:
+    return (
+        f"[AIDD チェック: main-commit] 既定ブランチ({branch})上でコミットしようとしています"
+        "(コミットは止めません)。\n"
+        "理由: 開発ワークフロー「ブランチ運用」により、作業はタスク単位のブランチで行います。"
+        f"{branch} への反映は GitHub のブランチ保護で拒否されます。\n"
+        "対処: 作業ブランチを作って移ってください: `git switch -c <NNN>-<short-name>`"
+        "(NNN は Issue 番号を 3 桁にゼロ埋め)。すでにコミットした場合の移し方は CLAUDE.md「ブランチ」を参照してください。"
+    )
 
 
 def main() -> int:

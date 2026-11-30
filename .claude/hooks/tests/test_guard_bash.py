@@ -227,5 +227,45 @@ class SecretTest(RepoTestBase):
         self.assertEqual(decision(self.run_guard("git push -f")), "ask")
 
 
+class MainCommitTest(RepoTestBase):
+    branch = "main"
+
+    def warning(self, result):
+        self.assertIsNotNone(result)
+        self.assertNotIn("permissionDecision", result.get("hookSpecificOutput", {}))
+        return result["systemMessage"], result["hookSpecificOutput"]["additionalContext"]
+
+    # (a) warn on the default branch, without a permission decision
+    def test_warns_on_default_branch(self):
+        message, context = self.warning(self.run_guard("git commit --allow-empty -m x"))
+        for text in (message, context):
+            self.assertIn("main-commit", text)
+            self.assertIn("git switch -c <NNN>-<short-name>", text)
+            self.assertIn("ブランチ運用", text)
+
+    # (b) quiet on a work branch
+    def test_quiet_on_work_branch(self):
+        git(self.repo, "switch", "-q", "-c", "011-work")
+        self.assertIsNone(self.run_guard("git commit --allow-empty -m x"))
+
+    # (c) default branch taken from origin/HEAD
+    def test_uses_origin_head_for_default_branch(self):
+        git(self.repo, "switch", "-q", "-c", "trunk")
+        git(self.repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
+        self.assertIsNotNone(self.run_guard("git commit --allow-empty -m x"))
+        git(self.repo, "switch", "-q", "main")
+        self.assertIsNone(self.run_guard("git commit --allow-empty -m x"))
+
+    # (d) secret wins over the warning
+    def test_secret_wins_over_warning(self):
+        Path(self.repo, "k.txt").write_text(dummy_values()["AWS アクセスキー ID"] + "\n")
+        git(self.repo, "add", "k.txt")
+        self.assertEqual(decision(self.run_guard("git commit -m x")), "deny")
+
+    def test_non_commit_commands_do_not_warn(self):
+        self.assertIsNone(self.run_guard("git status"))
+        self.assertIsNone(self.run_guard("git log --oneline -1"))
+
+
 if __name__ == "__main__":
     unittest.main()

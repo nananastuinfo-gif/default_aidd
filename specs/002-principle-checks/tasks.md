@@ -128,11 +128,11 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 4
 
-- [ ] T022 [US4] `.claude/hooks/tests/test_guard_bash.py` に main-commit のテストを書く: (a) 既定ブランチ上の `git commit` で `permissionDecision` を返さず、`systemMessage` と `additionalContext` に警告と作業ブランチの作り方(命名規則、`git switch -c <NNN>-<short-name>`)が含まれる、(b) 作業ブランチ上では何も出力しない、(c) `refs/remotes/origin/HEAD` が `origin/trunk` を指すリポジトリでは `trunk` を既定ブランチとして扱う(FR-011)、(d) 既定ブランチ上で secret にも該当する場合は `deny` を返す(強い動作を優先)。実行して失敗を確認する
+- [X] T022 [US4] `.claude/hooks/tests/test_guard_bash.py` に main-commit のテストを書く: (a) 既定ブランチ上の `git commit` で `permissionDecision` を返さず、`systemMessage` と `additionalContext` に警告と作業ブランチの作り方(命名規則、`git switch -c <NNN>-<short-name>`)が含まれる、(b) 作業ブランチ上では何も出力しない、(c) `refs/remotes/origin/HEAD` が `origin/trunk` を指すリポジトリでは `trunk` を既定ブランチとして扱う(FR-011)、(d) 既定ブランチ上で secret にも該当する場合は `deny` を返す(強い動作を優先)。実行して失敗を確認する
 
 ### Implementation for User Story 4
 
-- [ ] T023 [US4] `.claude/hooks/guard_bash.py` に main-commit の判定を実装し、T022 を通す(T005 で `systemMessage` が表示されないと分かった場合は、`additionalContext` に「運用者にこの警告を伝えること」を含める)
+- [X] T023 [US4] `.claude/hooks/guard_bash.py` に main-commit の判定を実装し、T022 を通す(T005 で `systemMessage` が表示されないと分かった場合は、`additionalContext` に「運用者にこの警告を伝えること」を含める)
 
 **Checkpoint**: 自動テストが通る
 
