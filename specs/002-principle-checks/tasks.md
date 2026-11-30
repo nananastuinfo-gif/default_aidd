@@ -52,11 +52,11 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 **⚠️ CRITICAL**: このフェーズが終わるまで、ユーザーストーリーの実装を始めない
 
-- [ ] T007 共通処理のテストを `.claude/hooks/tests/test_common.py` に書く: (a) コマンド文字列を `&&`・`||`・`;`・`|`・`&`・改行で部分コマンドに分割し、引用符の中の区切りでは分割しない、(b) 先頭の `timeout`・`time`・`nice`・`nohup`・`env VAR=...`・`sudo` を読み飛ばす、(c) `git -C <dir>`・`git -c k=v` を読み飛ばしてサブコマンドと作業ディレクトリを返す、(d) 一時ディレクトリの git リポジトリで現在のブランチと既定ブランチ(`refs/remotes/origin/HEAD` → `init.defaultBranch` → `main` の順)を返す。実行して失敗を確認する
-- [ ] T008 `.claude/hooks/_common.py` を実装する: 標準入力の JSON の読み込み、T007 の分割・解析、git の実行(作業ディレクトリ指定)、現在のブランチと既定ブランチの判定、出力用の関数(`ask`・`deny`・`warn` = `systemMessage` + `additionalContext`)。python3 標準ライブラリのみ(FR-016)。T007 のテストを通す
-- [ ] T009 [P] `.claude/hooks/guard_bash.py` を、入力を読んで何も出力せず終了コード 0 で終わる最小の形で作る(各ストーリーで判定を追加する)
-- [ ] T010 [P] `.claude/hooks/speckit_gate.py` を、入力を読んで何も出力せず終了コード 0 で終わる最小の形で作る
-- [ ] T011 `.claude/settings.json` を作り、contracts/hooks.md の「設定」の表どおりに hook を登録する: PreToolUse `Bash` → `python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_bash.py"`(`onFailure: "block"`、`timeout: 10`)、PreToolUse `Skill` と UserPromptExpansion `speckit-specify|speckit-plan` → `speckit_gate.py`(`timeout: 10`)。T005 の結果で `$CLAUDE_PROJECT_DIR` やイベントの扱いが異なる場合はそれに合わせる
+- [X] T007 共通処理のテストを `.claude/hooks/tests/test_common.py` に書く: (a) コマンド文字列を `&&`・`||`・`;`・`|`・`&`・改行で部分コマンドに分割し、引用符の中の区切りでは分割しない、(b) 先頭の `timeout`・`time`・`nice`・`nohup`・`env VAR=...`・`sudo` を読み飛ばす、(c) `git -C <dir>`・`git -c k=v` を読み飛ばしてサブコマンドと作業ディレクトリを返す、(d) 一時ディレクトリの git リポジトリで現在のブランチと既定ブランチ(`refs/remotes/origin/HEAD` → `init.defaultBranch` → `main` の順)を返す。実行して失敗を確認する
+- [X] T008 `.claude/hooks/_common.py` を実装する: 標準入力の JSON の読み込み、T007 の分割・解析、git の実行(作業ディレクトリ指定)、現在のブランチと既定ブランチの判定、出力用の関数(`ask`・`deny`・`warn` = `systemMessage` + `additionalContext`)。python3 標準ライブラリのみ(FR-016)。T007 のテストを通す
+- [X] T009 [P] `.claude/hooks/guard_bash.py` を、入力を読んで何も出力せず終了コード 0 で終わる最小の形で作る(各ストーリーで判定を追加する)
+- [X] T010 [P] `.claude/hooks/speckit_gate.py` を、入力を読んで何も出力せず終了コード 0 で終わる最小の形で作る
+- [X] T011 `.claude/settings.json` を作り、contracts/hooks.md の「設定」の表どおりに hook を登録する: PreToolUse `Bash` → `python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_bash.py"`(`onFailure: "block"`、`timeout: 10`)、PreToolUse `Skill` と UserPromptExpansion `speckit-specify|speckit-plan` → `speckit_gate.py`(`timeout: 10`)。T005 の結果で `$CLAUDE_PROJECT_DIR` やイベントの扱いが異なる場合はそれに合わせる
 
 **Checkpoint**: hook が登録され、何もしない状態で動く。ユーザーストーリーの実装を始められる
 
