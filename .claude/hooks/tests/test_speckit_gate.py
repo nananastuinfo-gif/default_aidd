@@ -133,5 +133,98 @@ class SpecifyTest(GateTestBase):
         self.assertIn("GIT_BRANCH_NAME", json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"])
 
 
+MARKER = "[NEEDS " + "CLARIFICATION"
+UNRESOLVED_SPEC = f"""# Spec
+
+- **FR-001**: 認証方式は {MARKER}: OAuth か SSO か]。
+- 本文中の `{MARKER}]` はコード表記なので数えない。
+
+```text
+{MARKER}: コードブロックの中も数えない]
+```
+
+- **FR-002**: 保持期間は {MARKER}: 期間未定]。
+"""
+RESOLVED_SPEC = f"# Spec\n\n- 仕様ゲートは `{MARKER}]` が残っていたら警告する。\n"
+
+
+class PlanGateTest(GateTestBase):
+    def write_spec(self, feature_dir, text):
+        path = Path(self.repo, feature_dir, "spec.md")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def write_feature_json(self, feature_dir):
+        path = Path(self.repo, ".specify", "feature.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"feature_directory": feature_dir}))
+
+    # (a) feature.json selects the spec
+    def test_feature_json_selects_spec(self):
+        self.write_spec("specs/003-a", UNRESOLVED_SPEC)
+        self.write_spec("specs/011-b", RESOLVED_SPEC)
+        git(self.repo, "switch", "-q", "-c", "011-b")
+        self.write_feature_json("specs/003-a")
+        result = speckit_gate.evaluate(skill_input(self.repo, "speckit-plan"))
+        self.assertIn("specs/003-a/spec.md", result["systemMessage"])
+
+    # (b) fallback: spec directory named after the branch
+    def test_branch_name_fallback(self):
+        self.write_spec("specs/011-b", UNRESOLVED_SPEC)
+        git(self.repo, "switch", "-q", "-c", "011-b")
+        result = speckit_gate.evaluate(expansion_input(self.repo, "speckit-plan"))
+        self.assertIn("specs/011-b/spec.md", result["systemMessage"])
+        self.assertEqual(result["hookSpecificOutput"]["hookEventName"], "UserPromptExpansion")
+
+    # (c) unresolved markers reported with line numbers and remedies
+    def test_reports_unresolved_lines(self):
+        self.write_spec("specs/011-b", UNRESOLVED_SPEC)
+        self.write_feature_json("specs/011-b")
+        result = speckit_gate.evaluate(skill_input(self.repo, "speckit-plan"))
+        message = result["systemMessage"]
+        context = result["hookSpecificOutput"]["additionalContext"]
+        for text in (message, context):
+            self.assertIn("spec-gate", text)
+            self.assertIn("2 件", text)
+            self.assertIn("3 行目", text)
+            self.assertIn("10 行目", text)
+            self.assertIn("/speckit-clarify", text)
+            self.assertIn("Constitution Check", text)
+
+    # (d) code spans and code blocks are ignored, including this feature's real spec
+    def test_code_is_ignored(self):
+        self.assertEqual(speckit_gate.unresolved_markers(RESOLVED_SPEC), [])
+        self.assertEqual(speckit_gate.unresolved_markers(UNRESOLVED_SPEC), [3, 10])
+        real_spec = HOOKS_DIR.parent.parent / "specs" / "002-principle-checks" / "spec.md"
+        self.assertEqual(speckit_gate.unresolved_markers(real_spec.read_text(encoding="utf-8")), [])
+
+    # (e) no output when resolved
+    def test_no_output_when_resolved(self):
+        self.write_spec("specs/011-b", RESOLVED_SPEC)
+        self.write_feature_json("specs/011-b")
+        self.assertIsNone(speckit_gate.evaluate(skill_input(self.repo, "speckit-plan")))
+
+    # (f) feature not identified
+    def test_feature_not_identified(self):
+        result = speckit_gate.evaluate(skill_input(self.repo, "speckit-plan"))
+        self.assertIn("特定できない", result["systemMessage"])
+
+    # (g) never blocks
+    def test_never_blocks(self):
+        self.write_spec("specs/011-b", UNRESOLVED_SPEC)
+        self.write_feature_json("specs/011-b")
+        result = speckit_gate.evaluate(skill_input(self.repo, "speckit-plan"))
+        self.assertNotIn("permissionDecision", result["hookSpecificOutput"])
+        self.assertNotIn("decision", result)
+
+    def test_works_from_subdirectory(self):
+        self.write_spec("specs/011-b", UNRESOLVED_SPEC)
+        self.write_feature_json("specs/011-b")
+        sub = Path(self.repo, "specs")
+        result = speckit_gate.evaluate(skill_input(str(sub), "speckit-plan"))
+        self.assertIn("2 件", result["systemMessage"])
+
+
 if __name__ == "__main__":
     unittest.main()

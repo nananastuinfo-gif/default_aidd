@@ -103,6 +103,74 @@ def specify_guidance(cwd: str) -> str:
     ])
 
 
+# ---------------------------------------------------------------- plan: spec gate
+
+MARKER = "[NEEDS CLARIFICATION"
+INLINE_CODE_RE = re.compile(r"(`+).+?\1")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+
+def unresolved_markers(text: str) -> list[int]:
+    """Line numbers with an unresolved marker outside code spans and code blocks."""
+    lines = []
+    in_block = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if FENCE_RE.match(line):
+            in_block = not in_block
+            continue
+        if in_block:
+            continue
+        if MARKER in INLINE_CODE_RE.sub("", line):
+            lines.append(number)
+    return lines
+
+
+def find_spec(cwd: str) -> Path | None:
+    root = Path(_common.repo_root(cwd) or cwd)
+    feature_json = root / ".specify" / "feature.json"
+    try:
+        feature_dir = json.loads(feature_json.read_text(encoding="utf-8")).get("feature_directory")
+    except (OSError, ValueError, AttributeError):
+        feature_dir = None
+    if feature_dir:
+        spec = (root / feature_dir / "spec.md")
+        if spec.is_file():
+            return spec
+    branch = _common.current_branch(cwd)
+    if branch:
+        spec = root / "specs" / branch / "spec.md"
+        if spec.is_file():
+            return spec
+    return None
+
+
+def plan_gate(cwd: str, event: str) -> dict | None:
+    spec = find_spec(cwd)
+    if spec is None:
+        message = ("[AIDD チェック: spec-gate] 対象機能の仕様を特定できないため、未解決の不明点を"
+                   "確認できませんでした(.specify/feature.json も、現在のブランチ名と同名の "
+                   "specs/ 配下のディレクトリも見つかりません)。対象の spec.md に未解決の "
+                   "[NEEDS CLARIFICATION] が残っていないことを確認してください。")
+        return _common.warn(message, event)
+    lines = unresolved_markers(spec.read_text(encoding="utf-8"))
+    if not lines:
+        return None
+    root = Path(_common.repo_root(cwd) or cwd)
+    try:
+        shown = spec.relative_to(root)
+    except ValueError:
+        shown = spec
+    where = "、".join(f"{n} 行目" for n in lines)
+    message = (
+        f"[AIDD チェック: spec-gate] {shown} に未解決の [NEEDS CLARIFICATION] が {len(lines)} 件"
+        f"残っています({where})。\n"
+        "理由: 憲章 I とゲート 1(仕様)により、計画の前に不明点を解消します。\n"
+        "対処: /speckit-clarify で解消してから /speckit-plan に進んでください。"
+        "理由があって続行する場合は、その理由を plan.md の Constitution Check に記録してください。"
+    )
+    return _common.warn(message, event, context=message + "\nこの警告を運用者に伝え、続行するか確認してください。")
+
+
 # ---------------------------------------------------------------- entry point
 
 def evaluate(data: dict) -> dict | None:
@@ -114,7 +182,7 @@ def evaluate(data: dict) -> dict | None:
     cwd = data.get("cwd") or os.getcwd()
     if command == "specify":
         return _common.context(specify_guidance(cwd), event)
-    return None
+    return plan_gate(cwd, event)
 
 
 def main() -> int:

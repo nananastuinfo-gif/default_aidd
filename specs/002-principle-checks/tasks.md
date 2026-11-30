@@ -146,11 +146,11 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 5
 
-- [ ] T024 [US5] `.claude/hooks/tests/test_speckit_gate.py` に plan のテストを書く(一時ディレクトリに `specs/` とブランチを用意する): (a) `.specify/feature.json` の `feature_directory` の `spec.md` を対象にする、(b) `feature.json` がなければ現在のブランチ名と同名の `specs/<ブランチ名>/spec.md` を対象にする、(c) 本文の未解決の不明点を行番号付きで `systemMessage` と `additionalContext` に示し、`/speckit-clarify` で解消すること、続行する場合は理由を plan.md の Constitution Check に記録することを含める、(d) コードブロックとインラインコードの中の語は数えない(`specs/002-principle-checks/spec.md` の実ファイルで警告が出ないことも確認する)、(e) 不明点がなければ何も出力しない、(f) 対象機能を特定できなければ、その旨を `systemMessage` に示す、(g) どの場合も止めない。実行して失敗を確認する
+- [X] T024 [US5] `.claude/hooks/tests/test_speckit_gate.py` に plan のテストを書く(一時ディレクトリに `specs/` とブランチを用意する): (a) `.specify/feature.json` の `feature_directory` の `spec.md` を対象にする、(b) `feature.json` がなければ現在のブランチ名と同名の `specs/<ブランチ名>/spec.md` を対象にする、(c) 本文の未解決の不明点を行番号付きで `systemMessage` と `additionalContext` に示し、`/speckit-clarify` で解消すること、続行する場合は理由を plan.md の Constitution Check に記録することを含める、(d) コードブロックとインラインコードの中の語は数えない(`specs/002-principle-checks/spec.md` の実ファイルで警告が出ないことも確認する)、(e) 不明点がなければ何も出力しない、(f) 対象機能を特定できなければ、その旨を `systemMessage` に示す、(g) どの場合も止めない。実行して失敗を確認する
 
 ### Implementation for User Story 5
 
-- [ ] T025 [US5] `.claude/hooks/speckit_gate.py` に plan の仕様ゲートを実装し、T024 を通す
+- [X] T025 [US5] `.claude/hooks/speckit_gate.py` に plan の仕様ゲートを実装し、T024 を通す
 
 **Checkpoint**: 自動テストが通る
 
