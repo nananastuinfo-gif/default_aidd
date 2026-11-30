@@ -129,5 +129,103 @@ class IrreversibleTest(RepoTestBase):
         self.assertEqual(json.loads(proc.stdout)["hookSpecificOutput"]["permissionDecision"], "ask")
 
 
+def dummy_values():
+    """Dummy credentials assembled at runtime so this file itself is not detected."""
+    return {
+        "秘密鍵": "-----BEGIN " + "RSA PRIVATE" + " KEY-----",
+        "AWS アクセスキー ID": "AK" + "IA" + "ABCDEFGHIJKLMNOP",
+        "GitHub トークン": "gh" + "p_" + "a1B2" * 9,
+        "GitHub トークン(fine-grained)": "github" + "_pat_" + "x" * 82,
+        "Anthropic API キー": "sk-" + "ant-" + "api03-" + "Z" * 30,
+        "OpenAI API キー": "sk-" + "proj-" + "Q" * 30,
+        "Slack トークン": "xo" + "xb-" + "1234567890-abcdefghij",
+        "Google API キー": "AI" + "za" + "S" * 35,
+        "認証情報の代入": "api_key = " + '"' + "k" * 24 + '"',
+    }
+
+
+class SecretTest(RepoTestBase):
+    def stage(self, name, content):
+        path = Path(self.repo, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        git(self.repo, "add", name)
+
+    # (a) each pattern is denied
+    def test_denies_each_secret_kind(self):
+        for kind, value in dummy_values().items():
+            with self.subTest(kind=kind):
+                self.stage("conf.txt", f"line1\nvalue: {value}\n")
+                result = self.run_guard("git commit -m x")
+                self.assertEqual(decision(result), "deny")
+                self.assertIn(kind, reason(result))
+
+    # (b) reason contents, value is not echoed
+    def test_reason_has_location_and_no_value(self):
+        value = dummy_values()["GitHub トークン"]
+        self.stage("src/app.py", f"a = 1\nb = 2\ntoken_value = {value}\n")
+        text = reason(self.run_guard("git commit -m x"))
+        for needle in ("secret", "src/app.py:3", "GitHub トークン", "憲章 VI", "Secret-Check-Skip:"):
+            self.assertIn(needle, text)
+        self.assertNotIn(value, text)
+        self.assertNotIn(value[:12], text)
+
+    # (c) -a includes unstaged tracked changes
+    def test_all_flag_scans_unstaged_tracked_changes(self):
+        self.stage("conf.txt", "clean\n")
+        git(self.repo, "commit", "-q", "-m", "add conf")
+        Path(self.repo, "conf.txt").write_text("clean\n" + dummy_values()["AWS アクセスキー ID"] + "\n")
+        self.assertIsNone(decision(self.run_guard("git commit -m x")))
+        self.assertEqual(decision(self.run_guard("git commit -am x")), "deny")
+        self.assertEqual(decision(self.run_guard("git commit --all -m x")), "deny")
+
+    # (d) skip trailer allows the commit (-m and HEREDOC)
+    def test_skip_trailer_allows_commit(self):
+        self.stage("conf.txt", dummy_values()["Slack トークン"] + "\n")
+        self.assertIsNone(decision(self.run_guard(
+            'git commit -m "add fixture" -m "Secret-Check-Skip: テスト用のダミー値"')))
+        heredoc = ("git commit -m \"$(cat <<'EOF'\nadd fixture\n\n"
+                   "Secret-Check-Skip: テスト用のダミー値\nEOF\n)\"")
+        self.assertIsNone(decision(self.run_guard(heredoc)))
+
+    # (e) empty skip reason is not accepted
+    def test_empty_skip_reason_is_denied(self):
+        self.stage("conf.txt", dummy_values()["Slack トークン"] + "\n")
+        self.assertEqual(decision(self.run_guard(
+            'git commit -m "x" -m "Secret-Check-Skip:   "')), "deny")
+
+    # (f) short examples and deletions are not denied
+    def test_examples_and_deletions_are_allowed(self):
+        self.stage("README.md", "Set your key like sk-xxxx or ghp_xxxx.\npassword = \"short\"\n")
+        self.assertIsNone(decision(self.run_guard("git commit -m docs")))
+        git(self.repo, "commit", "-q", "-m", "docs")
+        self.stage("old.txt", dummy_values()["Google API キー"] + "\n")
+        git(self.repo, "commit", "-q", "-m", "old", "--no-verify")
+        Path(self.repo, "old.txt").write_text("")
+        git(self.repo, "add", "old.txt")
+        self.assertIsNone(decision(self.run_guard("git commit -m remove")))
+
+    # (g) git -C <dir> commit scans that repository
+    def test_dash_c_scans_target_repo(self):
+        sub = Path(self.repo, "nested")
+        sub.mkdir()
+        git(sub, "init", "-q", "-b", "011-nested")
+        Path(sub, "k.txt").write_text(dummy_values()["AWS アクセスキー ID"] + "\n")
+        git(sub, "add", "k.txt")
+        self.assertIsNone(decision(self.run_guard("git commit -m x")))
+        self.assertEqual(decision(self.run_guard("git -C nested commit -m x")), "deny")
+
+    # (h) git cannot run -> ask, saying the check could not run
+    def test_git_failure_asks(self):
+        with unittest.mock.patch.object(guard_bash._common, "run_git", return_value=(127, "")):
+            result = self.run_guard("git commit -m x")
+        self.assertEqual(decision(result), "ask")
+        self.assertIn("実行できませんでした", reason(result))
+
+    def test_irreversible_still_asks_without_commit(self):
+        self.stage("conf.txt", dummy_values()["Slack トークン"] + "\n")
+        self.assertEqual(decision(self.run_guard("git push -f")), "ask")
+
+
 if __name__ == "__main__":
     unittest.main()

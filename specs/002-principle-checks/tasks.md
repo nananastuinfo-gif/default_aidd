@@ -108,13 +108,13 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 3
 
-- [ ] T018 [US3] `.claude/hooks/tests/test_guard_bash.py` に secret のテストを書く(一時ディレクトリの git リポジトリを使う。ダミー値はテストの中で文字列を連結して組み立て、テストファイル自体が検出されないようにする): (a) research R3 の表の各形式をステージしたファイルで `git commit -m x` が `deny` になる、(b) `permissionDecisionReason` にファイル名・行番号・種類・対処方法・外し方が含まれ、値そのものは含まれない(FR-008)、(c) `git commit -am x` では未ステージの追跡中ファイルの変更も検査する、(d) メッセージに `Secret-Check-Skip: テスト用のダミー値` の行があれば `deny` しない(`-m`、HEREDOC の両方)、(e) `Secret-Check-Skip:` の理由が空なら `deny` する、(f) `sk-xxxx` のような短い例示や、削除行だけの差分では `deny` しない、(g) `git -C <dir> commit` では `<dir>` の差分を検査する、(h) git が実行できないときは `ask` を返し、チェックを実行できなかった旨を示す(FR-015)。実行して失敗を確認する
+- [X] T018 [US3] `.claude/hooks/tests/test_guard_bash.py` に secret のテストを書く(一時ディレクトリの git リポジトリを使う。ダミー値はテストの中で文字列を連結して組み立て、テストファイル自体が検出されないようにする): (a) research R3 の表の各形式をステージしたファイルで `git commit -m x` が `deny` になる、(b) `permissionDecisionReason` にファイル名・行番号・種類・対処方法・外し方が含まれ、値そのものは含まれない(FR-008)、(c) `git commit -am x` では未ステージの追跡中ファイルの変更も検査する、(d) メッセージに `Secret-Check-Skip: テスト用のダミー値` の行があれば `deny` しない(`-m`、HEREDOC の両方)、(e) `Secret-Check-Skip:` の理由が空なら `deny` する、(f) `sk-xxxx` のような短い例示や、削除行だけの差分では `deny` しない、(g) `git -C <dir> commit` では `<dir>` の差分を検査する、(h) git が実行できないときは `ask` を返し、チェックを実行できなかった旨を示す(FR-015)。実行して失敗を確認する
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] `.claude/hooks/guard_bash.py` に secret の判定を実装し、T018 を通す(research R3 の表のパターン。`irreversible` を先に判定する)
+- [X] T019 [US3] `.claude/hooks/guard_bash.py` に secret の判定を実装し、T018 を通す(research R3 の表のパターン。`irreversible` を先に判定する)
 - [ ] T020 [US3] 運用者の確認を得てから、`gh api -X PATCH repos/nananastuinfo-gif/default_aidd` で `security_and_analysis.secret_scanning.status` と `security_and_analysis.secret_scanning_push_protection.status` を `enabled` にし、quickstart.md 3-1 の結果を `specs/002-principle-checks/quickstart.md` に記録する(research R7、憲章 VI)
-- [ ] T021 [P] [US3] `kit-dev/roadmap.md` の「雛形コピー方式の注意点と対策」の表に、「派生先で push protection が無効のまま」→「派生時の手順に secret scanning と push protection の有効化を含める(フェーズ 4)」の行を追加する
+- [X] T021 [P] [US3] `kit-dev/roadmap.md` の「雛形コピー方式の注意点と対策」の表に、「派生先で push protection が無効のまま」→「派生時の手順に secret scanning と push protection の有効化を含める(フェーズ 4)」の行を追加する
 
 **Checkpoint**: 自動テストが通り、開発用リポジトリで push protection が有効
 

@@ -52,6 +52,7 @@
 | 派生プロジェクトでの改善点が雛形に戻らない | フェーズ 1 で、派生プロジェクトから開発用リポジトリに改善提案の Issue を出す経路を定める |
 | 雛形固有のファイル(このロードマップ等)が派生先に残る | 開発用と配布用でリポジトリを分け、リリース時に `kit-dev/` を除外する(派生先での削除作業は不要) |
 | 派生先で改善ループのラベルがなく、Issue フォームのラベルが付かない | 派生時の手順に、Issue フォームの表示確認と `scripts/setup-labels.sh` の実行を含める(フェーズ 4) |
+| 派生先で GitHub の secret scanning と push protection が無効のまま | 派生時の手順に、secret scanning と push protection の有効化(CLAUDE.md「GitHub 側の設定」)を含める(フェーズ 4) |
 
 ## フェーズ 1: `/speckit-specify` に渡す説明
 
