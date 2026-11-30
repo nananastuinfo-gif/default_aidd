@@ -89,12 +89,12 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 2
 
-- [ ] T015 [US2] `.claude/hooks/tests/test_guard_bash.py` に irreversible のテストを書く。`ask` になるもの: `git push --force`、`git push origin main --force`、`git push -f`、`git push --force-with-lease`、`git push origin +main`、`git -C . push --force`、`git branch -d x`、`git branch -D x`、`git branch --delete x`、`git push origin --delete x`、`git push origin :x`、`gh pr merge 12`、`rm -r d`、`rm -rf d`、`rm -R d`、`rm --recursive d`、`git reset --hard`、`git clean -fd`、`git checkout -- .`、`git checkout .`、`git restore a.txt`、`git stash drop`、`git stash clear`、`cd x && git push -f`。`ask` にならないもの: `git status`、`git commit -m x`、`git push`、`git push -u origin 011-x`、`rm a.txt`、`git restore --staged a.txt`、`git checkout 011-x`、`echo "git push -f"`。`permissionDecisionReason` に操作の種類と理由(憲章 VI)が含まれることも確認する。実行して失敗を確認する
+- [X] T015 [US2] `.claude/hooks/tests/test_guard_bash.py` に irreversible のテストを書く。`ask` になるもの: `git push --force`、`git push origin main --force`、`git push -f`、`git push --force-with-lease`、`git push origin +main`、`git -C . push --force`、`git branch -d x`、`git branch -D x`、`git branch --delete x`、`git push origin --delete x`、`git push origin :x`、`gh pr merge 12`、`rm -r d`、`rm -rf d`、`rm -R d`、`rm --recursive d`、`git reset --hard`、`git clean -fd`、`git checkout -- .`、`git checkout .`、`git restore a.txt`、`git stash drop`、`git stash clear`、`cd x && git push -f`。`ask` にならないもの: `git status`、`git commit -m x`、`git push`、`git push -u origin 011-x`、`rm a.txt`、`git restore --staged a.txt`、`git checkout 011-x`、`echo "git push -f"`。`permissionDecisionReason` に操作の種類と理由(憲章 VI)が含まれることも確認する。実行して失敗を確認する
 
 ### Implementation for User Story 2
 
-- [ ] T016 [US2] `.claude/hooks/guard_bash.py` に irreversible の判定を実装し、T015 を通す
-- [ ] T017 [US2] `.claude/settings.json` の `permissions.ask` に代表的な書き方を登録する: `Bash(git push --force *)`、`Bash(git push -f *)`、`Bash(git push --force-with-lease *)`、`Bash(git branch -D *)`、`Bash(git branch -d *)`、`Bash(git push origin --delete *)`、`Bash(gh pr merge *)`、`Bash(rm -rf *)`、`Bash(rm -r *)`、`Bash(git reset --hard *)`、`Bash(git clean -f*)`
+- [X] T016 [US2] `.claude/hooks/guard_bash.py` に irreversible の判定を実装し、T015 を通す
+- [X] T017 [US2] `.claude/settings.json` の `permissions.ask` に代表的な書き方を登録する: `Bash(git push --force *)`、`Bash(git push -f *)`、`Bash(git push --force-with-lease *)`、`Bash(git branch -D *)`、`Bash(git branch -d *)`、`Bash(git push origin --delete *)`、`Bash(gh pr merge *)`、`Bash(rm -rf *)`、`Bash(rm -r *)`、`Bash(git reset --hard *)`、`Bash(git clean -f*)`
 
 **Checkpoint**: 自動テストが通る
 
