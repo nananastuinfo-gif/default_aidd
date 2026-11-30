@@ -186,7 +186,7 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 - [X] T036 T035 で期待どおりでなかったケースがあれば修正し、該当するテストを追加して T030 を再実行する
 - [X] T037 quickstart.md 手順 4(CLAUDE.md の確認)を運用者と行い、結果を記録する
 - [X] T038 `kit-dev/roadmap.md` のフェーズ 2 の状態を「完了」にし、最終更新日を更新する
-- [ ] T039 改善提案 #8 に、反映内容(git 拡張の導入と命名規則)を `docs/improvement-loop.md` の書式で記録する。PR の「関連 Issue」に `Closes #8` と `Closes #11` を書き、振り返り 3 項目を記入して PR を作成する(SC-006)
+- [X] T039 改善提案 #8 に、反映内容(git 拡張の導入と命名規則)を `docs/improvement-loop.md` の書式で記録する。PR の「関連 Issue」に `Closes #8` と `Closes #11` を書き、振り返り 3 項目を記入して PR を作成する(SC-006)
 
 ---
 
