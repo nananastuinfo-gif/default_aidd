@@ -238,3 +238,12 @@ GitHub の secret scanning の push protection で止める(Clarifications Q1)�
 
 いずれも、確認結果によって変わるのは hook の細部(入力の読み方、メッセージの出し先)であり、
 R1〜R8 の決定は変わらない。
+
+**確認結果(2026-12-01、T005。詳細は quickstart.md 手順 0)**: 4 点とも想定どおりで、R4〜R6 と
+contracts/hooks.md の変更は不要。
+
+1. Skill の `tool_input` は `{"skill": ..., "args": ...}`。文字列値からコマンド名を探す方式でそのまま扱える。
+2. UserPromptExpansion は `/speckit-plan` の入力で発火し、`command_name` にコマンド名が入る。matcher も一致した。
+3. PreToolUse の `systemMessage` は運用者向けの情報メッセージとして出力された(対話画面での表示は T035 で確認)。
+   念のため、警告は `additionalContext` にも入れる設計(R4)を維持する。
+4. `$CLAUDE_PROJECT_DIR` はセッションを開始したディレクトリ(worktree で起動すれば worktree)を指す。

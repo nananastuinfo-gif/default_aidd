@@ -20,13 +20,15 @@
 ## 0. 実装前の確認(research の「実装時に確認する未確定事項」)
 
 入力 JSON を一時ファイルに書き出すだけの確認用 hook を一時的に設定し、次を記録する。確認後に設定を戻す。
+確認用 hook は、記録したうえで操作を拒否する(PreToolUse は `deny`、UserPromptExpansion は終了コード 2)作りにし、
+ヘッドレスモード(`claude -p`)で実行した。プロジェクトの hooks はヘッドレスモードでも動く。
 
 | # | 確認すること | 記録 |
 |---|--------------|------|
-| 0-1 | Skill ツールを呼んだときの `tool_input` のフィールド名 | |
-| 0-2 | `/speckit-plan` を入力したときに UserPromptExpansion が発火するか、入力のフィールド名 | |
-| 0-3 | PreToolUse の `systemMessage` が運用者に表示されるか | |
-| 0-4 | worktree のセッションでの `$CLAUDE_PROJECT_DIR` の値 | |
+| 0-1 | Skill ツールを呼んだときの `tool_input` のフィールド名 | 2026-12-01、Claude Code 2.1.332、`claude -p`(権限モード default)。`tool_name: "Skill"`、`tool_input: {"skill": "speckit-plan", "args": "probe"}` |
+| 0-2 | `/speckit-plan` を入力したときに UserPromptExpansion が発火するか、入力のフィールド名 | 2026-12-01、同上。発火する。`hook_event_name: "UserPromptExpansion"`、`expansion_type: "slash_command"`、`command_name: "speckit-plan"`、`command_args`、`command_source`、`prompt: "/speckit-plan"`。matcher `speckit-plan\|speckit-specify` で一致した。終了コード 2 で展開が止まった |
+| 0-3 | PreToolUse の `systemMessage` が運用者に表示されるか | 2026-12-01、`claude -p --output-format stream-json` で、`systemMessage` の文字列が `subtype: "informational"` のシステムメッセージとして出力された(表示される見込み)。対話画面での表示は T035 で運用者が確認する |
+| 0-4 | worktree のセッションでの `$CLAUDE_PROJECT_DIR` の値 | 2026-12-01、worktree のディレクトリで起動したセッションでは worktree のパス(`.../.claude/worktrees/phase2-desc`)。hook の `cwd` も同じ。メインのチェックアウトで起動したセッションでは、そちらの `.claude/settings.json` が使われる |
 
 ## 1. 自動テスト
 

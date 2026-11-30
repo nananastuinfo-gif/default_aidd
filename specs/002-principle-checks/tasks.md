@@ -40,9 +40,9 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 - [X] T001 リポジトリのルートで `specify extension add git` を実行し、`.specify/extensions.yml`、`.specify/extensions/git/`、`.claude/skills/speckit-git-*/`(5 つ)が作られたことを確認する(research R1)
 - [X] T002 `.specify/extensions.yml` の `speckit.git.commit` の hook(`before_clarify` 〜 `after_taskstoissues` の全項目)を `enabled: false` にする。`before_specify` の `speckit.git.feature` と `before_constitution` の `speckit.git.initialize` は `enabled: true` のまま残す(research R1 の補足)
 - [X] T003 [P] リポジトリ直下の `.gitignore` に `.specify/extensions/.cache/` を追加する(拡張カタログのキャッシュ)
-- [ ] T004 [P] 入力 JSON を `/tmp/aidd-hook-probe.jsonl` に追記するだけの確認用スクリプトを `.claude/hooks/probe.py` に作り、PreToolUse(`Skill`、`Bash`)と UserPromptExpansion に登録した一時的な `.claude/settings.json` を用意する(コミットしない)
-- [ ] T005 運用者がこのブランチの作業ディレクトリで Claude Code を起動し、quickstart.md 手順 0 の 0-1〜0-4 を確認する(`/speckit-plan` の入力、Skill の呼び出し、`systemMessage` の表示、`$CLAUDE_PROJECT_DIR` の値)。結果を `specs/002-principle-checks/quickstart.md` の記録欄に書き、`.claude/hooks/probe.py` と一時的な設定を削除する
-- [ ] T006 T005 の結果が research.md の想定と異なる場合は、`specs/002-principle-checks/research.md` の R4・R5・R6 と `specs/002-principle-checks/contracts/hooks.md` を更新する(異ならなければ「想定どおり」と research.md の「実装時に確認する未確定事項」に追記する)
+- [X] T004 [P] 入力 JSON を `/tmp/aidd-hook-probe.jsonl` に追記するだけの確認用スクリプトを `.claude/hooks/probe.py` に作り、PreToolUse(`Skill`、`Bash`)と UserPromptExpansion に登録した一時的な `.claude/settings.json` を用意する(コミットしない)
+- [X] T005 運用者がこのブランチの作業ディレクトリで Claude Code を起動し、quickstart.md 手順 0 の 0-1〜0-4 を確認する(`/speckit-plan` の入力、Skill の呼び出し、`systemMessage` の表示、`$CLAUDE_PROJECT_DIR` の値)。結果を `specs/002-principle-checks/quickstart.md` の記録欄に書き、`.claude/hooks/probe.py` と一時的な設定を削除する(実施メモ: 運用者のセッションではなく、Claude Code がヘッドレスモード `claude -p` で実施した。0-3 の対話画面での表示は T035 で運用者が確認する)
+- [X] T006 T005 の結果が research.md の想定と異なる場合は、`specs/002-principle-checks/research.md` の R4・R5・R6 と `specs/002-principle-checks/contracts/hooks.md` を更新する(異ならなければ「想定どおり」と research.md の「実装時に確認する未確定事項」に追記する)
 
 ---
 
