@@ -94,6 +94,8 @@ Claude Code の hooks(`.claude/settings.json`、`.claude/hooks/`)と Spec Kit �
 
 - **ブランチ保護**: `main` は PR 必須(承認数 0、管理者にも適用)、force push と削除は禁止。
 - **secret scanning と push protection**: 有効にしています。認証情報を含むコミットの push を GitHub 側で拒否します。
+  ただし GitHub が本物と判定できる認証情報だけが対象で、形式だけ正しいダミー値は止まりません(2026-12-01 に確認)。
+  補助の防御と位置づけ、主な防御はローカルの `secret` チェックです。
 - **派生プロジェクトで有効にする手順**(リポジトリの作成後に 1 回。運用者が実行します):
 
   ```bash
