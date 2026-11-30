@@ -177,11 +177,11 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 **Purpose**: 全体の確認、受け入れ検証、改善ループの完了
 
-- [ ] T030 `python3 -m unittest discover -s .claude/hooks/tests -v` を実行し、すべて成功することを確認する
-- [ ] T031 [P] 各 hook の実行時間を測り、1 回 1 秒未満であることを確認する(plan.md の Performance Goals)。結果を `specs/002-principle-checks/quickstart.md` の手順 1 に追記する
-- [ ] T032 [P] 静的解析として、`python3 -m py_compile .claude/hooks/*.py .claude/hooks/tests/*.py` で構文を検査し、`.claude/settings.json` を `python3 -m json.tool` で検証し、`.specify/extensions.yml` を読み込めることを確認する(plan.md の Constitution Check V)
-- [ ] T033 [P] 各 hook のメッセージを見直し、「何を検出したか」「なぜ(憲章の該当箇所)」「どうすればよいか」「正当に外す方法」の順になっていることを確認する(FR-013、research R6)
-- [ ] T034 コミットして push し、運用者がこのブランチの作業ディレクトリで Claude Code を起動できる状態にする
+- [X] T030 `python3 -m unittest discover -s .claude/hooks/tests -v` を実行し、すべて成功することを確認する
+- [X] T031 [P] 各 hook の実行時間を測り、1 回 1 秒未満であることを確認する(plan.md の Performance Goals)。結果を `specs/002-principle-checks/quickstart.md` の手順 1 に追記する
+- [X] T032 [P] 静的解析として、`python3 -m py_compile .claude/hooks/*.py .claude/hooks/tests/*.py` で構文を検査し、`.claude/settings.json` を `python3 -m json.tool` で検証し、`.specify/extensions.yml` を読み込めることを確認する(plan.md の Constitution Check V)
+- [X] T033 [P] 各 hook のメッセージを見直し、「何を検出したか」「なぜ(憲章の該当箇所)」「どうすればよいか」「正当に外す方法」の順になっていることを確認する(FR-013、research R6)
+- [X] T034 コミットして push し、運用者がこのブランチの作業ディレクトリで Claude Code を起動できる状態にする
 - [ ] T035 運用者がこのブランチの作業ディレクトリで Claude Code を起動し、quickstart.md 手順 2(2-1〜2-16)と手順 3-2 を実施して記録欄に書く。2-9・2-10 は作業中のリポジトリではなく使い捨てのクローンで行い、既定ブランチにコミットしない(憲章「ブランチ運用」)。2-16 は新しいクローンで行う(FR-017)。2-1 用のテスト Issue、検証で作る一時ブランチ・コミット・クローンは、運用者の確認を得てから作成・削除する
 - [ ] T036 T035 で期待どおりでなかったケースがあれば修正し、該当するテストを追加して T030 を再実行する
 - [ ] T037 quickstart.md 手順 4(CLAUDE.md の確認)を運用者と行い、結果を記録する

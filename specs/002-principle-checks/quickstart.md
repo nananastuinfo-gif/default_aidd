@@ -38,6 +38,15 @@ python3 -m unittest discover -s .claude/hooks/tests -v
 
 期待: すべて成功。
 
+記録(2026-12-01、T030〜T033):
+
+- 自動テスト: 53 件すべて成功(`test_common` 15、`test_guard_bash` 23、`test_speckit_gate` 15)
+- 静的解析: `python3 -m py_compile .claude/hooks/*.py .claude/hooks/tests/*.py` と
+  `python3 -m json.tool .claude/settings.json` が成功。`specify extension list` で git 拡張(v1.0.1)を読み込めた
+- 実行時間(各 5 回の最大): `guard_bash.py` のコミット判定 0.038 秒、通常のコマンド 0.036 秒、
+  `speckit_gate.py` の specify 0.034 秒、plan 0.030 秒(目標の 1 秒未満を満たす)
+- メッセージ: 4 種類とも「検出内容 → 理由(憲章の該当箇所)→ 対処 → 外し方」の順になっている
+
 ## 2. 受け入れシナリオ(SC-001: 5 チェック × 2 ケース以上)
 
 各ケースは Claude Code に作業を依頼して実施する。
