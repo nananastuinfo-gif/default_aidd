@@ -164,10 +164,10 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Implementation for User Story 6
 
-- [ ] T026 [US6] `CLAUDE.md` を contracts/claude-md.md の章立て 1〜5(はじめに、作業の始め方、ブランチ、人間の承認が必要な節目、コミットと PR)で書き直す。冒頭の「全体の整備はフェーズ 2 で行います」を取り除き、ブランチの節に data-model.md の命名規則と、間違えて既定ブランチにコミットしたときの移し方を書く
-- [ ] T027 [US6] `CLAUDE.md` に章 6「自動チェックの一覧」を書く: data-model.md のチェックの表(ID、確認する内容、契機、動作、根拠、外し方と記録先)を基に、止められた・警告されたときの対処、再帰的な削除はすべて確認の対象であること、チェックが実行できなかったときの対処(python3 の確認と、一時的に外す場合は理由を PR に記録すること)を含める
-- [ ] T028 [US6] `CLAUDE.md` に章 7「GitHub 側の設定」(ブランチ保護、secret scanning と push protection、派生プロジェクトで有効にする `gh api` の手順)と章 8「改善提案」(現在の記述をそのまま維持)を書く
-- [ ] T029 [US6] `CLAUDE.md` を憲章 `.specify/memory/constitution.md` と突き合わせ、矛盾する記述や MUST/MUST NOT の言い換えがないことを確認する
+- [X] T026 [US6] `CLAUDE.md` を contracts/claude-md.md の章立て 1〜5(はじめに、作業の始め方、ブランチ、人間の承認が必要な節目、コミットと PR)で書き直す。冒頭の「全体の整備はフェーズ 2 で行います」を取り除き、ブランチの節に data-model.md の命名規則と、間違えて既定ブランチにコミットしたときの移し方を書く
+- [X] T027 [US6] `CLAUDE.md` に章 6「自動チェックの一覧」を書く: data-model.md のチェックの表(ID、確認する内容、契機、動作、根拠、外し方と記録先)を基に、止められた・警告されたときの対処、再帰的な削除はすべて確認の対象であること、チェックが実行できなかったときの対処(python3 の確認と、一時的に外す場合は理由を PR に記録すること)を含める
+- [X] T028 [US6] `CLAUDE.md` に章 7「GitHub 側の設定」(ブランチ保護、secret scanning と push protection、派生プロジェクトで有効にする `gh api` の手順)と章 8「改善提案」(現在の記述をそのまま維持)を書く
+- [X] T029 [US6] `CLAUDE.md` を憲章 `.specify/memory/constitution.md` と突き合わせ、矛盾する記述や MUST/MUST NOT の言い換えがないことを確認する
 
 **Checkpoint**: CLAUDE.md だけで 5 つのチェックの内容・理由・対処が分かる
 
