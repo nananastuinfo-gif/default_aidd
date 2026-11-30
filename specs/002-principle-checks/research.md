@@ -155,7 +155,13 @@ GitHub の secret scanning の push protection で止める(Clarifications Q1)�
 
 - `speckit-specify`: 既定ブランチ上なら、Issue 番号を確認し、R1 の命名規則で `GIT_BRANCH_NAME` と
   `SPECIFY_FEATURE_DIRECTORY` を指定するよう `additionalContext` で伝える。止めはしない
-  (ブランチは拡張が作る)。
+  (ブランチは拡張が作る)。作業ブランチ上でも、git 拡張の `before_specify` hook は必ず実行され、
+  そのままでは新しいブランチを作ろうとする(事実 [S4]: 同名ブランチは `--allow-existing-branch` が
+  なければエラー)。このため、命名規則どおりの作業ブランチ上では「現在のブランチを使う」よう伝える
+  (spec の US1 シナリオ 3)。未コミットの変更と同名ブランチの扱い(spec の Edge Cases)も同じ案内に含める。
+- **限界(推論)**: Issue 番号が分からないときに「番号が決まるまでブランチも仕様も作らない」(FR-002)は、
+  hook が Claude Code に伝える案内によって実現し、仕組みとして止めるものではない。案内に従うかは
+  Claude Code の判断に依存するため、quickstart 2-2 で実際に確かめ、従わない場合は改善提案として扱う。
 - `speckit-plan`: 対象機能の仕様(`.specify/feature.json` → 現在のブランチ名と同名の `specs/` 配下の
   ディレクトリ、の順で特定)に、コード表記(インライン・コードブロック)の外にある
   `[NEEDS CLARIFICATION` が残っていれば、箇所(行番号)と対処方法を警告する。止めはしない。

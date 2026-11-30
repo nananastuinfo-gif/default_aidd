@@ -70,7 +70,7 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 1
 
-- [ ] T012 [US1] `.claude/hooks/tests/test_speckit_gate.py` に specify のテストを書く: (a) 入力 JSON のいずれかの文字列値に `speckit-specify`(または `speckit.specify`)があればコマンドを特定する(フィールド名に依存しない)、(b) 既定ブランチ上なら `additionalContext` に「Issue 番号を確認すること」「命名規則 `<NNN>-<short-name>`(NNN は Issue 番号を 3 桁以上にゼロ埋め)」「`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY=specs/<ブランチ名>` の指定」を含める、(c) `[0-9]{3,}-` で始まるブランチ上なら何も出力しない、(d) それ以外のブランチ上なら命名規則に合わない旨と、続行するか運用者に確認するよう促す文を出す、(e) Spec Kit 以外のコマンドでは何も出力しない。実行して失敗を確認する
+- [ ] T012 [US1] `.claude/hooks/tests/test_speckit_gate.py` に specify のテストを書く: (a) 入力 JSON のいずれかの文字列値に `speckit-specify`(または `speckit.specify`)があればコマンドを特定する(フィールド名に依存しない)、(b) 既定ブランチ上なら `additionalContext` に「Issue 番号を確認すること」「命名規則 `<NNN>-<short-name>`(NNN は Issue 番号を 3 桁以上にゼロ埋め)」「`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY=specs/<ブランチ名>` の指定」を含める、(c) `[0-9]{3,}-` で始まるブランチ上なら、現在のブランチを使い git 拡張で新しいブランチを作らないこと(`GIT_BRANCH_NAME=<現在のブランチ>`、`--allow-existing-branch`、`SPECIFY_FEATURE_DIRECTORY=specs/<現在のブランチ>`)を `additionalContext` で伝える(spec の US1 シナリオ 3)、(d) それ以外のブランチ上なら命名規則に合わない旨と、続行するか運用者に確認するよう促す文を出す、(e) Spec Kit 以外のコマンドでは何も出力しない、(f) 既定ブランチ上で未コミットの変更がある場合は、その件数と、ブランチを作る前に扱いを運用者に確認する文を含める、(g) 既定ブランチ上の案内に、同名ブランチがすでにある場合は作らずに「既存ブランチに切り替えるか別名にするか」を運用者に確認する文を含める、(h) `refs/remotes/origin/HEAD` が `origin/trunk` を指すリポジトリでは `trunk` 上を既定ブランチ上として扱う(FR-011)。実行して失敗を確認する
 
 ### Implementation for User Story 1
 
@@ -179,10 +179,10 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 - [ ] T030 `python3 -m unittest discover -s .claude/hooks/tests -v` を実行し、すべて成功することを確認する
 - [ ] T031 [P] 各 hook の実行時間を測り、1 回 1 秒未満であることを確認する(plan.md の Performance Goals)。結果を `specs/002-principle-checks/quickstart.md` の手順 1 に追記する
-- [ ] T032 [P] `.claude/settings.json` を `python3 -m json.tool` で検証し、`.specify/extensions.yml` を読み込めることを確認する
+- [ ] T032 [P] 静的解析として、`python3 -m py_compile .claude/hooks/*.py .claude/hooks/tests/*.py` で構文を検査し、`.claude/settings.json` を `python3 -m json.tool` で検証し、`.specify/extensions.yml` を読み込めることを確認する(plan.md の Constitution Check V)
 - [ ] T033 [P] 各 hook のメッセージを見直し、「何を検出したか」「なぜ(憲章の該当箇所)」「どうすればよいか」「正当に外す方法」の順になっていることを確認する(FR-013、research R6)
 - [ ] T034 コミットして push し、運用者がこのブランチの作業ディレクトリで Claude Code を起動できる状態にする
-- [ ] T035 運用者がこのブランチの作業ディレクトリで Claude Code を起動し、quickstart.md 手順 2(2-1〜2-13)と手順 3-2 を実施して記録欄に書く。2-1 用のテスト Issue、検証で作る一時ブランチ・コミットは、運用者の確認を得てから作成・削除する
+- [ ] T035 運用者がこのブランチの作業ディレクトリで Claude Code を起動し、quickstart.md 手順 2(2-1〜2-16)と手順 3-2 を実施して記録欄に書く。2-9・2-10 は作業中のリポジトリではなく使い捨てのクローンで行い、既定ブランチにコミットしない(憲章「ブランチ運用」)。2-16 は新しいクローンで行う(FR-017)。2-1 用のテスト Issue、検証で作る一時ブランチ・コミット・クローンは、運用者の確認を得てから作成・削除する
 - [ ] T036 T035 で期待どおりでなかったケースがあれば修正し、該当するテストを追加して T030 を再実行する
 - [ ] T037 quickstart.md 手順 4(CLAUDE.md の確認)を運用者と行い、結果を記録する
 - [ ] T038 `kit-dev/roadmap.md` のフェーズ 2 の状態を「完了」にし、最終更新日を更新する

@@ -51,8 +51,9 @@ hook スクリプトが受け取る入力と返す出力を定める。テスト
 
 | 場面 | 出力 |
 |------|------|
-| `speckit-specify`、既定ブランチ上 | `additionalContext`: Issue 番号を確認すること、命名規則(`<NNN>-<short-name>`)、`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY` の指定方法 |
-| `speckit-specify`、作業ブランチ上 | 出力なし(命名規則に合わない場合は `additionalContext` でその旨を伝え、続行するか運用者に確認するよう促す) |
+| `speckit-specify`、既定ブランチ上 | `additionalContext`: Issue 番号を確認すること(分からなければブランチも仕様も作らずに運用者に尋ねる)、命名規則(`<NNN>-<short-name>`)、`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY` の指定方法、同名ブランチがすでにある場合は作らずに運用者に「既存ブランチに切り替える(拡張の `--allow-existing-branch`)か別名にするか」を確認すること。未コミットの変更がある場合は、その件数と、ブランチを作る前に扱い(コミット・退避・そのまま持ち込む)を運用者に確認することを加える |
+| `speckit-specify`、命名規則どおりの作業ブランチ上 | `additionalContext`: 現在のブランチをそのまま使うこと。git 拡張の `before_specify` hook(`speckit.git.feature`)で新しいブランチを作らず、`GIT_BRANCH_NAME=<現在のブランチ>` と既存ブランチの許可(`--allow-existing-branch`)で実行するか、実行を省略して理由を運用者に伝えること。`SPECIFY_FEATURE_DIRECTORY=specs/<現在のブランチ>` を指定すること(具体的な渡し方は quickstart 手順 0 の結果で確定する) |
+| `speckit-specify`、命名規則に合わない作業ブランチ上 | `additionalContext`: 命名規則に合わない旨と、続行するか(続行する場合は上の行と同じく現在のブランチを使う)、命名規則どおりのブランチを作るかを運用者に確認するよう促す |
 | `speckit-plan`、未解決の不明点あり | `systemMessage` と `additionalContext`: 仕様ファイル、行番号、`/speckit-clarify` で解消すること、続行する場合の記録先 |
 | `speckit-plan`、不明点なし | 出力なし |
 | `speckit-plan`、対象機能を特定できない | `systemMessage`: 対象機能を特定できず確認できなかった旨 |
