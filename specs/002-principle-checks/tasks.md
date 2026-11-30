@@ -70,12 +70,12 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 
 ### Tests for User Story 1
 
-- [ ] T012 [US1] `.claude/hooks/tests/test_speckit_gate.py` に specify のテストを書く: (a) 入力 JSON のいずれかの文字列値に `speckit-specify`(または `speckit.specify`)があればコマンドを特定する(フィールド名に依存しない)、(b) 既定ブランチ上なら `additionalContext` に「Issue 番号を確認すること」「命名規則 `<NNN>-<short-name>`(NNN は Issue 番号を 3 桁以上にゼロ埋め)」「`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY=specs/<ブランチ名>` の指定」を含める、(c) `[0-9]{3,}-` で始まるブランチ上なら、現在のブランチを使い git 拡張で新しいブランチを作らないこと(`GIT_BRANCH_NAME=<現在のブランチ>`、`--allow-existing-branch`、`SPECIFY_FEATURE_DIRECTORY=specs/<現在のブランチ>`)を `additionalContext` で伝える(spec の US1 シナリオ 3)、(d) それ以外のブランチ上なら命名規則に合わない旨と、続行するか運用者に確認するよう促す文を出す、(e) Spec Kit 以外のコマンドでは何も出力しない、(f) 既定ブランチ上で未コミットの変更がある場合は、その件数と、ブランチを作る前に扱いを運用者に確認する文を含める、(g) 既定ブランチ上の案内に、同名ブランチがすでにある場合は作らずに「既存ブランチに切り替えるか別名にするか」を運用者に確認する文を含める、(h) `refs/remotes/origin/HEAD` が `origin/trunk` を指すリポジトリでは `trunk` 上を既定ブランチ上として扱う(FR-011)。実行して失敗を確認する
+- [X] T012 [US1] `.claude/hooks/tests/test_speckit_gate.py` に specify のテストを書く: (a) 入力 JSON のいずれかの文字列値に `speckit-specify`(または `speckit.specify`)があればコマンドを特定する(フィールド名に依存しない)、(b) 既定ブランチ上なら `additionalContext` に「Issue 番号を確認すること」「命名規則 `<NNN>-<short-name>`(NNN は Issue 番号を 3 桁以上にゼロ埋め)」「`GIT_BRANCH_NAME` と `SPECIFY_FEATURE_DIRECTORY=specs/<ブランチ名>` の指定」を含める、(c) `[0-9]{3,}-` で始まるブランチ上なら、現在のブランチを使い git 拡張で新しいブランチを作らないこと(`GIT_BRANCH_NAME=<現在のブランチ>`、`--allow-existing-branch`、`SPECIFY_FEATURE_DIRECTORY=specs/<現在のブランチ>`)を `additionalContext` で伝える(spec の US1 シナリオ 3)、(d) それ以外のブランチ上なら命名規則に合わない旨と、続行するか運用者に確認するよう促す文を出す、(e) Spec Kit 以外のコマンドでは何も出力しない、(f) 既定ブランチ上で未コミットの変更がある場合は、その件数と、ブランチを作る前に扱いを運用者に確認する文を含める、(g) 既定ブランチ上の案内に、同名ブランチがすでにある場合は作らずに「既存ブランチに切り替えるか別名にするか」を運用者に確認する文を含める、(h) `refs/remotes/origin/HEAD` が `origin/trunk` を指すリポジトリでは `trunk` 上を既定ブランチ上として扱う(FR-011)。実行して失敗を確認する
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] `.claude/hooks/speckit_gate.py` に specify の案内を実装し、T012 を通す(contracts/hooks.md の speckit_gate.py の表)
-- [ ] T014 [US1] `.specify/extensions.yml` の `before_specify` に `speckit.git.feature` が `enabled: true`、`optional: false` で登録されていることを確認し、`.specify/extensions/git/git-config.yml` の `branch_template`・`branch_prefix` が空(既定の `{number}-{slug}`)であることを確認する
+- [X] T013 [US1] `.claude/hooks/speckit_gate.py` に specify の案内を実装し、T012 を通す(contracts/hooks.md の speckit_gate.py の表)
+- [X] T014 [US1] `.specify/extensions.yml` の `before_specify` に `speckit.git.feature` が `enabled: true`、`optional: false` で登録されていることを確認し、`.specify/extensions/git/git-config.yml` の `branch_template`・`branch_prefix` が空(既定の `{number}-{slug}`)であることを確認する
 
 **Checkpoint**: 自動テストが通る。Claude Code 上の確認は T039 でまとめて行う
 
