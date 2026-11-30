@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: Approved (2026-11-30)
 
 **Input**: User description: "AIDD 標準プロセスの原則のうち、機械的に判定できるものを Claude Code の hooks・設定で自動チェックし、日常的な実行時ガイダンスを CLAUDE.md に整備する。(GitHub Issue #11、改善提案 #8 を含む)"
 
