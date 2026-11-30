@@ -113,7 +113,7 @@ quickstart.md の手順 0・2 は、運用者がこのブランチの作業デ�
 ### Implementation for User Story 3
 
 - [X] T019 [US3] `.claude/hooks/guard_bash.py` に secret の判定を実装し、T018 を通す(research R3 の表のパターン。`irreversible` を先に判定する)
-- [ ] T020 [US3] 運用者の確認を得てから、`gh api -X PATCH repos/nananastuinfo-gif/default_aidd` で `security_and_analysis.secret_scanning.status` と `security_and_analysis.secret_scanning_push_protection.status` を `enabled` にし、quickstart.md 3-1 の結果を `specs/002-principle-checks/quickstart.md` に記録する(research R7、憲章 VI)
+- [X] T020 [US3] 運用者の確認を得てから、`gh api -X PATCH repos/nananastuinfo-gif/default_aidd` で `security_and_analysis.secret_scanning.status` と `security_and_analysis.secret_scanning_push_protection.status` を `enabled` にし、quickstart.md 3-1 の結果を `specs/002-principle-checks/quickstart.md` に記録する(research R7、憲章 VI)
 - [X] T021 [P] [US3] `kit-dev/roadmap.md` の「雛形コピー方式の注意点と対策」の表に、「派生先で push protection が無効のまま」→「派生時の手順に secret scanning と push protection の有効化を含める(フェーズ 4)」の行を追加する
 
 **Checkpoint**: 自動テストが通り、開発用リポジトリで push protection が有効

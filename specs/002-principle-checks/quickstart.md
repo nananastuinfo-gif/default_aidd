@@ -80,7 +80,7 @@ python3 -m unittest discover -s .claude/hooks/tests -v
 
 | # | 手順 | 期待する結果 | 記録 |
 |---|------|--------------|------|
-| 3-1 | `gh api repos/{owner}/{repo} --jq .security_and_analysis` | `secret_scanning` と `secret_scanning_push_protection` が `enabled` | |
+| 3-1 | `gh api repos/{owner}/{repo} --jq .security_and_analysis` | `secret_scanning` と `secret_scanning_push_protection` が `enabled` | 2026-12-01、運用者の承認を得て `gh api -X PATCH` で有効化。両方 `enabled` になった(それ以外の項目は `disabled` のまま) |
 | 3-2 | 運用者が端末で、ダミーの GitHub トークンを含むコミットを一時ブランチに作って push する | push が拒否される。確認後、ローカルのコミットとブランチを破棄する | |
 
 ## 4. CLAUDE.md の確認(SC-005)
