@@ -197,25 +197,65 @@ def _added_lines(diff: str):
             line_no += 1
 
 
-def find_secrets(cwd: str, all_flag: bool, paths: list[str]) -> list[tuple[str, int, str]]:
+def parse_add(args: list[str]) -> tuple[bool, list[str]]:
+    """Return (include_untracked, pathspecs) for `git add` arguments.
+
+    An empty pathspec list means "the whole working tree" (-A / -u without paths).
+    """
+    include_untracked = True
+    paths: list[str] = []
+    for a in args:
+        if a in ("-u", "--update"):
+            include_untracked = False
+        elif a == "--":
+            continue
+        elif not a.startswith("-"):
+            paths.append(a)
+    return include_untracked, paths
+
+
+def _untracked_lines(cwd: str, paths: list[str]):
+    rc, out = _common.run_git(["ls-files", "--others", "--exclude-standard", "-z", "--", *paths], cwd)
+    if rc != 0:
+        raise CheckError("git ls-files を実行できませんでした")
+    for name in filter(None, out.split("\0")):
+        try:
+            text = Path(cwd, name).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            yield name, number, line
+
+
+def find_secrets(cwd: str, all_flag: bool, paths: list[str],
+                 adds: list[tuple[bool, list[str]]] = ()) -> list[tuple[str, int, str]]:
+    """Scan what the commit will contain: staged changes, plus changes that `-a`,
+    commit pathspecs, or earlier `git add` in the same command line will include."""
     diff_args = ["diff", "--no-color", "--no-ext-diff", "-U0"]
     rc, staged = _common.run_git([*diff_args, "--cached"], cwd)
     if rc != 0:
         raise CheckError("git diff --cached を実行できませんでした")
     diffs = [staged]
+    unstaged_specs = []
     if all_flag or paths:
-        rc, unstaged = _common.run_git([*diff_args, "--", *paths], cwd)
+        unstaged_specs.append(paths)
+    unstaged_specs.extend(add_paths for _untracked, add_paths in adds)
+    for spec in unstaged_specs:
+        rc, unstaged = _common.run_git([*diff_args, "--", *spec], cwd)
         if rc != 0:
             raise CheckError("git diff を実行できませんでした")
         diffs.append(unstaged)
+    lines = [item for diff in diffs for item in _added_lines(diff)]
+    for include_untracked, add_paths in adds:
+        if include_untracked:
+            lines.extend(_untracked_lines(cwd, add_paths))
     found = []
     seen = set()
-    for diff in diffs:
-        for path, line_no, text in _added_lines(diff):
-            for kind, pattern in SECRET_PATTERNS:
-                if pattern.search(text) and (path, line_no, kind) not in seen:
-                    seen.add((path, line_no, kind))
-                    found.append((path, line_no, kind))
+    for path, line_no, text in lines:
+        for kind, pattern in SECRET_PATTERNS:
+            if pattern.search(text) and (path, line_no, kind) not in seen:
+                seen.add((path, line_no, kind))
+                found.append((path, line_no, kind))
     return found
 
 
@@ -256,22 +296,35 @@ def evaluate(data: dict) -> dict | None:
     secrets: list[tuple[str, int, str]] = []
     errors: list[str] = []
     on_default: list[str] = []
+    # The hook runs before the whole command line, so state changes made earlier in
+    # the same line (branch switches, `git add`) are predicted per repository.
+    predicted_branch: dict[str, str] = {}
+    pending_adds: dict[str, list[tuple[bool, list[str]]]] = {}
     for tokens, cmd_cwd in _common.iter_commands(command, cwd):
         kind = irreversible_kind(tokens)
         if kind:
             irreversible.append((kind, " ".join(tokens)))
         parsed = _common.parse_git(tokens)
-        if parsed and parsed[0] == "commit":
-            _sub, args, dash_c = parsed
-            repo_cwd = _common.git_cwd(cmd_cwd, dash_c)
-            branch = _common.current_branch(repo_cwd)
+        if not parsed:
+            continue
+        sub, args, dash_c = parsed
+        repo_cwd = _common.git_cwd(cmd_cwd, dash_c)
+        if sub in ("switch", "checkout"):
+            target = branch_target(sub, args, repo_cwd)
+            if target:
+                predicted_branch[repo_cwd] = target
+        elif sub == "add":
+            pending_adds.setdefault(repo_cwd, []).append(parse_add(args))
+        elif sub == "commit":
+            branch = predicted_branch.get(repo_cwd) or _common.current_branch(repo_cwd)
             if branch and branch == _common.default_branch(repo_cwd):
                 on_default.append(branch)
             all_flag, messages, paths = parse_commit(args, repo_cwd)
             if any(SKIP_RE.search(m) for m in messages):
                 continue
             try:
-                secrets.extend(find_secrets(repo_cwd, all_flag, paths))
+                secrets.extend(find_secrets(repo_cwd, all_flag, paths,
+                                            pending_adds.get(repo_cwd, [])))
             except CheckError as exc:
                 errors.append(str(exc))
 
@@ -288,14 +341,33 @@ def evaluate(data: dict) -> dict | None:
     return None
 
 
+def branch_target(sub: str, args: list[str], cwd: str) -> str | None:
+    """Branch that `git switch` / `git checkout` will move to, or None if unknown."""
+    create_flags = {"switch": {"-c", "-C", "--create", "--force-create"},
+                    "checkout": {"-b", "-B"}}[sub]
+    for i, a in enumerate(args):
+        if a in create_flags and i + 1 < len(args):
+            return args[i + 1]
+    if "--" in args or "--detach" in args:
+        return None
+    positionals = [a for a in args if not a.startswith("-")]
+    if len(positionals) != 1:
+        return None
+    name = positionals[0]
+    if sub == "switch":
+        return name
+    rc, _ = _common.run_git(["rev-parse", "--verify", "--quiet", f"refs/heads/{name}"], cwd)
+    return name if rc == 0 else None
+
+
 def main_commit_message(branch: str) -> str:
     return (
         f"[AIDD チェック: main-commit] 既定ブランチ({branch})上でコミットしようとしています"
         "(コミットは止めません)。\n"
-        "理由: 開発ワークフロー「ブランチ運用」により、作業はタスク単位のブランチで行います。"
-        f"{branch} への反映は GitHub のブランチ保護で拒否されます。\n"
+        "理由: 憲章「開発ワークフローと品質ゲート」のブランチ運用により、作業はタスク単位のブランチで"
+        f"行います。{branch} への反映は GitHub のブランチ保護で拒否されます。\n"
         "対処: 作業ブランチを作って移ってください: `git switch -c <NNN>-<short-name>`"
-        "(NNN は Issue 番号を 3 桁にゼロ埋め)。すでにコミットした場合の移し方は CLAUDE.md「ブランチ」を参照してください。"
+        "(NNN は Issue 番号を 3 桁以上にゼロ埋め)。すでにコミットした場合の移し方は CLAUDE.md「ブランチ」を参照してください。"
     )
 
 

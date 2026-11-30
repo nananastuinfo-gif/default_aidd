@@ -222,6 +222,31 @@ class SecretTest(RepoTestBase):
         self.assertEqual(decision(result), "ask")
         self.assertIn("実行できませんでした", reason(result))
 
+    # T036: `git add` earlier in the same command line is taken into account
+    def write(self, name, content):
+        Path(self.repo, name).write_text(content, encoding="utf-8")
+
+    def test_add_new_file_then_commit_is_denied(self):
+        self.write("conf.txt", dummy_values()["GitHub トークン"] + "\n")
+        self.assertEqual(decision(self.run_guard("git add conf.txt && git commit -m x")), "deny")
+
+    def test_add_all_then_commit_is_denied(self):
+        self.write("conf.txt", dummy_values()["GitHub トークン"] + "\n")
+        for add in ("git add -A", "git add .", "git add --all"):
+            with self.subTest(add=add):
+                self.assertEqual(decision(self.run_guard(f"{add} && git commit -m x")), "deny")
+
+    def test_add_tracked_modification_then_commit_is_denied(self):
+        self.stage("conf.txt", "clean\n")
+        git(self.repo, "commit", "-q", "-m", "add conf")
+        self.write("conf.txt", "clean\n" + dummy_values()["Slack トークン"] + "\n")
+        self.assertEqual(decision(self.run_guard("git add -u && git commit -m x")), "deny")
+
+    def test_add_other_path_does_not_scan_unrelated_file(self):
+        self.write("a.txt", "clean\n")
+        self.write("b.txt", dummy_values()["GitHub トークン"] + "\n")
+        self.assertIsNone(decision(self.run_guard("git add a.txt && git commit -m x")))
+
     def test_irreversible_still_asks_without_commit(self):
         self.stage("conf.txt", dummy_values()["Slack トークン"] + "\n")
         self.assertEqual(decision(self.run_guard("git push -f")), "ask")
@@ -261,6 +286,22 @@ class MainCommitTest(RepoTestBase):
         Path(self.repo, "k.txt").write_text(dummy_values()["AWS アクセスキー ID"] + "\n")
         git(self.repo, "add", "k.txt")
         self.assertEqual(decision(self.run_guard("git commit -m x")), "deny")
+
+    # T036: message wording (quickstart 2-9)
+    def test_message_wording_matches_claude_md(self):
+        message, _ = self.warning(self.run_guard("git commit --allow-empty -m x"))
+        self.assertIn("憲章", message)
+        self.assertIn("3 桁以上", message)
+
+    # T036: branch changes earlier in the same command line (quickstart 2-10)
+    def test_switch_create_then_commit_does_not_warn(self):
+        self.assertIsNone(self.run_guard("git switch -c 011-x && git commit --allow-empty -m x"))
+        self.assertIsNone(self.run_guard("git checkout -b 011-y && git commit --allow-empty -m x"))
+
+    def test_switch_to_default_then_commit_warns(self):
+        git(self.repo, "switch", "-q", "-c", "011-work")
+        self.assertIsNotNone(self.run_guard("git switch main && git commit --allow-empty -m x"))
+        self.assertIsNotNone(self.run_guard("git checkout main && git commit --allow-empty -m x"))
 
     def test_non_commit_commands_do_not_warn(self):
         self.assertIsNone(self.run_guard("git status"))

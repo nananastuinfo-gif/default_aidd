@@ -74,6 +74,8 @@ Claude Code の hooks(`.claude/settings.json`、`.claude/hooks/`)と Spec Kit �
 
 補足:
 
+- 判定はコマンドの実行前に行います。同じコマンド行の中でコミットより前にある `git switch` / `git checkout` と
+  `git add` は、実行後の状態を予測して判定します(例: `git add -A && git commit` は追加される変更も検査します)。
 - **再帰的な削除はすべて確認の対象です**。ビルド成果物などの日常的な削除でも確認が求められます。
 - 代表的な書き方は `.claude/settings.json` の `permissions.ask` にも登録しており、権限モードに関係なく確認が
   求められます。
